@@ -1,4 +1,4 @@
-const CACHE_NAME = "lunar-shoot-v2";
+const CACHE_NAME = "lunar-shoot-v3";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
@@ -18,14 +18,21 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const req = event.request;
+  const url = new URL(req.url);
+
+  // Never cache live weather API responses
+  if (url.hostname.includes("open-meteo.com")) {
+    event.respondWith(fetch(req));
+    return;
+  }
+
   const isDocOrConfig =
     req.mode === "navigate" ||
-    req.url.endsWith(".html") ||
-    req.url.endsWith("/manifest.json") ||
-    req.url.endsWith("/");
+    url.pathname.endsWith(".html") ||
+    url.pathname.endsWith("/manifest.json") ||
+    url.pathname === "/";
 
   if (isDocOrConfig) {
-    // Network-first so fresh Vercel deploys appear immediately on mobile
     event.respondWith(
       fetch(req)
         .then((res) => {
@@ -40,7 +47,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache-first for static icons/assets
   event.respondWith(
     caches.match(req).then((cached) => {
       return cached || fetch(req).then((res) => {

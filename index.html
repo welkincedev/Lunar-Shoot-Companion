@@ -6,39 +6,37 @@
   <meta name="theme-color" content="#000000" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Lunar Shoot" />
+  <meta name="apple-mobile-web-app-title" content="Lunar Studio" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
-  <title>Lunar Shoot Companion — 29-Day Calendar (IST)</title>
+  <title>Lunar Studio — Live Moon Tracker &amp; 29-Day Calendar</title>
   <style>
     :root {
       --bg: #000000;
-      --surface: #0A0B0E;
-      --surface-elev: #111318;
-      --border: #1F222A;
+      --surface: #090A0D;
+      --surface-elev: #101217;
+      --border: #1E2129;
       --border-strong: #2E3340;
       --text: #F5F3EC;
       --muted: #8E95A5;
-      --muted-dim: #5B6170;
+      --muted-dim: #585E6C;
       --gold: #D4AF37;
       --gold-soft: rgba(212, 175, 55, 0.14);
       --gold-border: rgba(212, 175, 55, 0.42);
       --green: #4ADE80;
-      --green-soft: rgba(74, 222, 128, 0.13);
+      --green-soft: rgba(74, 222, 128, 0.12);
       --amber: #FBBF24;
-      --amber-soft: rgba(251, 191, 36, 0.13);
+      --amber-soft: rgba(251, 191, 36, 0.12);
+      --red: #F87171;
+      --red-soft: rgba(248, 113, 113, 0.12);
       --radius: 16px;
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     html, body {
-      margin: 0;
-      padding: 0;
+      margin: 0; padding: 0;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
@@ -47,23 +45,23 @@
     }
 
     .app {
-      max-width: 680px;
+      max-width: 720px;
       margin: 0 auto;
-      padding: max(18px, env(safe-area-inset-top)) 16px max(48px, env(safe-area-inset-bottom));
+      padding: max(16px, env(safe-area-inset-top)) 16px max(52px, env(safe-area-inset-bottom));
     }
 
     /* Header */
     .header {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 12px;
-      padding: 6px 0 18px;
+      padding: 6px 0 14px;
       border-bottom: 1px solid var(--border);
     }
 
     .brand-eyebrow {
-      font-size: 11px;
+      font-size: 10.5px;
       letter-spacing: 0.18em;
       text-transform: uppercase;
       color: var(--gold);
@@ -72,40 +70,313 @@
 
     .brand-title {
       margin: 2px 0 0;
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 700;
       letter-spacing: -0.02em;
-      color: var(--text);
     }
 
-    .ist-clock {
+    .loc-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .loc-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+
+    .loc-pill strong { color: var(--text); font-weight: 600; }
+
+    .btn-mini {
+      background: var(--surface);
+      border: 1px solid var(--gold-border);
+      color: var(--gold);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .live-clock {
       text-align: right;
       flex-shrink: 0;
     }
 
-    .ist-clock .time {
-      font-size: 14px;
+    .live-clock .time {
+      font-size: 13.5px;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
       color: var(--text);
     }
 
-    .ist-clock .date {
+    .live-clock .date {
       font-size: 11px;
       color: var(--muted);
     }
 
-    /* Camera Prep Bar */
+    /* View Switcher */
+    .view-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+    }
+
+    .view-tab {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 8px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .view-tab.active {
+      background: var(--gold);
+      color: #000000;
+    }
+
+    .view-panel { display: none; }
+    .view-panel.active { display: block; }
+
+    /* Hero Review Card */
+    .hero-card {
+      margin-top: 16px;
+      background: var(--surface);
+      border: 1px solid var(--gold-border);
+      border-radius: 20px;
+      padding: 18px;
+    }
+
+    .hero-badges {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      color: var(--muted);
+      background: var(--bg);
+    }
+
+    .badge.visible {
+      color: var(--green);
+      border-color: rgba(74, 222, 128, 0.42);
+      background: var(--green-soft);
+    }
+
+    .badge.sky-clear {
+      color: var(--green);
+      border-color: rgba(74, 222, 128, 0.35);
+      background: var(--green-soft);
+    }
+
+    .badge.sky-partly {
+      color: var(--amber);
+      border-color: rgba(251, 191, 36, 0.35);
+      background: var(--amber-soft);
+    }
+
+    .badge.sky-cloudy {
+      color: var(--red);
+      border-color: rgba(248, 113, 113, 0.35);
+      background: var(--red-soft);
+    }
+
+    .hero-main {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .hero-moon {
+      width: 90px;
+      height: 90px;
+      flex-shrink: 0;
+    }
+
+    .hero-info { flex: 1; min-width: 0; }
+
+    .hero-eyebrow {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+    }
+
+    .hero-phase {
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.15;
+      margin: 2px 0 4px;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-meta {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Sky Arc Container */
+    .arc-box {
+      margin-top: 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 10px 8px;
+    }
+
+    .arc-title {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      margin: 0 4px 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .arc-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .stat-tile {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .stat-tile .k {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .stat-tile .v {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-tile .s {
+      font-size: 11px;
+      color: var(--gold);
+      margin-top: 1px;
+    }
+
+    /* Forecast Strip */
+    .forecast-wrap {
+      margin-top: 14px;
+    }
+
+    .forecast-label {
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .forecast-strip {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+    .fc-cell {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 4px;
+      text-align: center;
+    }
+
+    .fc-hr { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .fc-dot {
+      width: 8px; height: 8px; border-radius: 999px;
+      margin: 6px auto 4px;
+    }
+    .fc-pct { font-size: 12px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+    .fc-vis { font-size: 9.5px; color: var(--muted-dim); margin-top: 1px; }
+
+    /* Camera Row */
+    .cam-row {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .cam-pill {
+      background: var(--surface-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .cam-pill .k { font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+    .cam-pill .v { font-size: 12px; font-weight: 600; color: var(--gold); margin-top: 2px; }
+
+    /* Prep Bar */
     .section-label {
       font-size: 11px;
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--muted);
       font-weight: 600;
-      margin: 18px 0 8px;
+      margin: 20px 0 8px;
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
     }
 
     .prep-grid {
@@ -127,7 +398,6 @@
       font-weight: 500;
       cursor: pointer;
       text-align: left;
-      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
     }
 
     .prep-chip.checked {
@@ -137,8 +407,7 @@
     }
 
     .prep-box {
-      width: 16px;
-      height: 16px;
+      width: 16px; height: 16px;
       border-radius: 5px;
       border: 1.5px solid var(--border-strong);
       display: inline-flex;
@@ -147,7 +416,6 @@
       flex-shrink: 0;
       font-size: 11px;
       color: #000;
-      background: transparent;
     }
 
     .prep-chip.checked .prep-box {
@@ -156,210 +424,9 @@
       font-weight: 800;
     }
 
-    /* Hero / Next-Shoot Card */
-    .hero-card {
-      margin-top: 18px;
-      background: var(--surface);
-      border: 1px solid var(--gold-border);
-      border-radius: 20px;
-      padding: 20px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .hero-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .hero-badge {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: #000;
-      background: var(--gold);
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-
-    .hero-badge.live {
-      background: var(--green);
-    }
-
-    .hero-shift {
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .hero-main {
-      display: flex;
-      align-items: center;
-      gap: 18px;
-    }
-
-    .hero-moon {
-      width: 92px;
-      height: 92px;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .hero-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .hero-day {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--gold);
-      letter-spacing: 0.04em;
-    }
-
-    .hero-phase {
-      font-size: 26px;
-      font-weight: 700;
-      line-height: 1.15;
-      margin: 2px 0 4px;
-      letter-spacing: -0.02em;
-    }
-
-    .hero-meta {
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .countdown-bar {
-      margin-top: 16px;
-      padding: 12px 14px;
-      background: var(--surface-elev);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .countdown-label {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--muted);
-    }
-
-    .countdown-value {
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--gold);
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.01em;
-    }
-
-    .countdown-sub {
-      font-size: 12.5px;
-      color: var(--text);
-    }
-
-    .cam-grid {
-      margin-top: 14px;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .cam-pill {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 10px;
-    }
-
-    .cam-pill .k {
-      font-size: 10px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-
-    .cam-pill .v {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--text);
-      margin-top: 2px;
-    }
-
-    .hero-note {
-      margin-top: 12px;
-      font-size: 12.5px;
-      color: var(--muted);
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-    }
-
-    /* Action Buttons */
-    .actions {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 8px;
-      margin-top: 14px;
-    }
-
-    .btn {
-      appearance: none;
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 13.5px;
-      font-weight: 600;
-      border-radius: 12px;
-      padding: 12px 14px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: opacity 0.15s ease, border-color 0.15s ease, background 0.15s ease;
-    }
-
-    .btn:active {
-      opacity: 0.78;
-    }
-
-    .btn-primary {
-      background: var(--gold);
-      border-color: var(--gold);
-      color: #000000;
-    }
-
-    .btn-row-sub {
-      display: flex;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .btn-row-sub .btn {
-      flex: 1;
-      font-size: 12.5px;
-      padding: 10px 12px;
-    }
-
-    .toast {
-      margin-top: 8px;
-      font-size: 12px;
-      color: var(--gold);
-      min-height: 16px;
-      text-align: center;
-    }
-
-    /* Progress Tracker */
+    /* Progress & Filters */
     .progress-card {
-      margin-top: 18px;
+      margin-top: 16px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -374,17 +441,8 @@
       margin-bottom: 10px;
     }
 
-    .progress-title {
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .progress-stats {
-      font-size: 12px;
-      color: var(--gold);
-      font-variant-numeric: tabular-nums;
-    }
+    .progress-title { font-size: 13.5px; font-weight: 600; }
+    .progress-stats { font-size: 12px; color: var(--gold); font-variant-numeric: tabular-nums; }
 
     .progress-track {
       height: 8px;
@@ -395,25 +453,15 @@
       display: flex;
     }
 
-    .progress-fill-captured {
-      background: var(--green);
-      height: 100%;
-      transition: width 0.25s ease;
-    }
+    .bar-cap { background: var(--green); height: 100%; transition: width 0.25s ease; }
+    .bar-bak { background: var(--gold); height: 100%; transition: width 0.25s ease; }
 
-    .progress-fill-backup {
-      background: var(--gold);
-      height: 100%;
-      transition: width 0.25s ease;
-    }
-
-    /* Filters */
     .filters {
       display: flex;
       gap: 6px;
       overflow-x: auto;
       padding-bottom: 4px;
-      margin-top: 14px;
+      margin-top: 12px;
       scrollbar-width: none;
     }
     .filters::-webkit-scrollbar { display: none; }
@@ -437,7 +485,7 @@
       font-weight: 600;
     }
 
-    /* 29-Day List */
+    /* 29-Day Cards */
     .day-list {
       display: flex;
       flex-direction: column;
@@ -449,21 +497,12 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 14px;
-      transition: border-color 0.15s ease;
+      padding: 12px 14px;
     }
 
-    .day-card.is-next {
-      border-color: var(--gold-border);
-    }
-
-    .day-card.status-captured {
-      border-color: rgba(74, 222, 128, 0.35);
-    }
-
-    .day-card.status-backup {
-      border-color: rgba(251, 191, 36, 0.35);
-    }
+    .day-card.st-captured { border-color: rgba(74, 222, 128, 0.35); }
+    .day-card.st-backup { border-color: rgba(251, 191, 36, 0.35); }
+    .day-card.is-today { border-color: var(--gold-border); }
 
     .day-top {
       display: flex;
@@ -471,79 +510,43 @@
       gap: 12px;
     }
 
-    .day-moon {
-      width: 44px;
-      height: 44px;
+    .day-thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 999px;
+      background: #000;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       flex-shrink: 0;
     }
 
-    .day-info {
-      flex: 1;
-      min-width: 0;
+    .day-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
-    .day-title-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+    .day-info { flex: 1; min-width: 0; }
+    .day-num { font-size: 12px; font-weight: 700; color: var(--gold); letter-spacing: 0.06em; }
+    .day-today-tag {
+      font-size: 9.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      color: #000; background: var(--gold); padding: 2px 6px; border-radius: 999px; margin-left: 6px;
     }
+    .day-phase { font-size: 15px; font-weight: 600; color: var(--text); margin-top: 2px; }
+    .day-meta { font-size: 12px; color: var(--muted); }
 
-    .day-num {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--gold);
-      letter-spacing: 0.06em;
-    }
-
-    .day-date {
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .day-shift-tag {
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      padding: 2px 6px;
-      border-radius: 999px;
-      border: 1px solid var(--border-strong);
-      color: var(--muted);
-    }
-
-    .day-shift-tag.am {
-      color: #93C5FD;
-      border-color: rgba(147, 197, 253, 0.3);
-    }
-
-    .day-phase {
-      font-size: 15.5px;
-      font-weight: 600;
-      color: var(--text);
-      margin-top: 2px;
-    }
-
-    .day-window {
-      font-size: 12.5px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .day-cam {
-      font-size: 11.5px;
-      color: var(--muted-dim);
-      margin-top: 6px;
-    }
-
-    .status-row {
+    .day-actions {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: 1.3fr 1fr 0.9fr;
       gap: 6px;
-      margin-top: 11px;
+      margin-top: 10px;
     }
 
-    .st-btn {
+    .d-btn {
       appearance: none;
       background: var(--bg);
       border: 1px solid var(--border);
@@ -555,50 +558,149 @@
       cursor: pointer;
     }
 
-    .st-btn.active-pending {
-      border-color: var(--border-strong);
+    .d-btn.upload { color: var(--text); border-color: var(--border-strong); }
+    .d-btn.active-captured { border-color: rgba(74, 222, 128, 0.5); background: var(--green-soft); color: var(--green); }
+    .d-btn.active-backup { border-color: rgba(251, 191, 36, 0.5); background: var(--amber-soft); color: var(--amber); }
+
+    /* Poster Studio */
+    .studio-card {
+      margin-top: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+    }
+
+    .studio-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .studio-title { font-size: 15px; font-weight: 700; }
+    .studio-sub { font-size: 12px; color: var(--muted); }
+
+    .poster-canvas-wrap {
+      width: 100%;
+      background: #000;
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    #posterCanvas {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .btn-primary {
+      appearance: none;
+      border: 1px solid var(--gold);
+      background: var(--gold);
+      color: #000000;
+      font-size: 13.5px;
+      font-weight: 700;
+      border-radius: 12px;
+      padding: 12px 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      margin-top: 12px;
+    }
+
+    .btn-secondary {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
       color: var(--text);
-      background: var(--surface-elev);
+      font-size: 12.5px;
+      font-weight: 600;
+      border-radius: 12px;
+      padding: 10px 14px;
+      cursor: pointer;
     }
 
-    .st-btn.active-captured {
-      border-color: rgba(74, 222, 128, 0.5);
-      background: var(--green-soft);
-      color: var(--green);
+    .toast {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--gold);
+      min-height: 16px;
+      text-align: center;
     }
 
-    .st-btn.active-backup {
-      border-color: rgba(251, 191, 36, 0.5);
-      background: var(--amber-soft);
-      color: var(--amber);
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%; max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--gold-border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .modal h3 { margin: 0 0 6px; font-size: 17px; }
+    .modal p { margin: 0 0 12px; font-size: 12.5px; color: var(--muted); }
+    .modal label { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin: 10px 0 4px; }
+    .modal input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    .modal-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
     }
 
     .footer {
-      margin-top: 28px;
-      padding-top: 16px;
+      margin-top: 26px;
+      padding-top: 14px;
       border-top: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--muted-dim);
-      gap: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
-    .link-reset {
+    .link-btn {
       background: none;
       border: none;
       color: var(--muted);
-      font-size: 11.5px;
+      font-size: 11px;
       text-decoration: underline;
       cursor: pointer;
       padding: 0;
     }
 
-    @media (max-width: 420px) {
+    @media (max-width: 440px) {
+      .forecast-strip { grid-template-columns: repeat(3, 1fr); }
       .prep-grid { grid-template-columns: 1fr; }
-      .cam-grid { grid-template-columns: repeat(2, 1fr); }
-      .hero-main { align-items: flex-start; }
+      .cam-row { grid-template-columns: repeat(2, 1fr); }
       .hero-moon { width: 76px; height: 76px; }
       .hero-phase { font-size: 22px; }
     }
@@ -608,528 +710,1090 @@
   <main class="app">
     <header class="header">
       <div>
-        <div class="brand-eyebrow">29-Day Calendar Project</div>
+        <div class="brand-eyebrow">Offline Moon Studio</div>
         <h1 class="brand-title">Lunar Shoot Companion</h1>
+        <div class="loc-bar">
+          <button class="loc-pill" id="locBtn" type="button" title="Edit location">
+            <span>&#128205;</span>
+            <strong id="locName">Kunnattunad, Kerala</strong>
+            <span id="locCoords">10.02°N, 76.43°E</span>
+          </button>
+          <button class="btn-mini" id="gpsBtn" type="button">&#8635; Refresh GPS</button>
+        </div>
       </div>
-      <div class="ist-clock">
-        <div class="time" id="istTime">--:--:-- IST</div>
-        <div class="date" id="istDate">Loading…</div>
+      <div class="live-clock">
+        <div class="time" id="clockTime">--:--:--</div>
+        <div class="date" id="clockDate">Loading…</div>
       </div>
     </header>
 
-    <div class="section-label">
-      <span>Quick Camera Prep</span>
-      <span id="prepCount">0 / 4 Ready</span>
-    </div>
-    <div class="prep-grid" id="prepGrid"></div>
+    <nav class="view-tabs" role="tablist">
+      <button class="view-tab active" data-tab="today" type="button" role="tab">Today's Moon &amp; Checklist</button>
+      <button class="view-tab" data-tab="poster" type="button" role="tab">Live 29-Day Poster</button>
+    </nav>
 
-    <section class="hero-card" id="heroCard"></section>
+    <!-- VIEW 1: TODAY & CHECKLIST -->
+    <section class="view-panel active" id="panelToday">
+      <div class="hero-card" id="heroCard"></div>
 
-    <div class="actions">
-      <button class="btn btn-primary" id="icsBtn" type="button">
-        <span>&#128197;</span> Sync All 29 Reminders (.ics)
-      </button>
-      <button class="btn" id="installBtn" type="button" style="display:none;">Install</button>
-    </div>
-    <div class="btn-row-sub">
-      <button class="btn" id="notifEnableBtn" type="button">&#128276; Enable Alerts</button>
-      <button class="btn" id="notifTestBtn" type="button">&#9889; Test Alert</button>
-    </div>
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-    <section class="progress-card">
-      <div class="progress-head">
-        <div class="progress-title">Project Progress</div>
-        <div class="progress-stats" id="progressStats">0 / 29 Days Captured • 0 Backup</div>
+      <div class="section-label">
+        <span>Quick Camera Prep</span>
+        <span id="prepCount">0 / 4 Ready</span>
       </div>
-      <div class="progress-track">
-        <div class="progress-fill-captured" id="barCaptured" style="width:0%"></div>
-        <div class="progress-fill-backup" id="barBackup" style="width:0%"></div>
+      <div class="prep-grid" id="prepGrid"></div>
+
+      <section class="progress-card">
+        <div class="progress-head">
+          <div class="progress-title">29-Day Lunar Cycle Progress</div>
+          <div class="progress-stats" id="progressStats">0 / 29 Captured • 0 Backup</div>
+        </div>
+        <div class="progress-track">
+          <div class="bar-cap" id="barCap" style="width:0%"></div>
+          <div class="bar-bak" id="barBak" style="width:0%"></div>
+        </div>
+      </section>
+
+      <div class="filters" id="filters">
+        <button class="filter-btn active" data-filter="all" type="button">All (29)</button>
+        <button class="filter-btn" data-filter="pending" type="button">Pending</button>
+        <button class="filter-btn" data-filter="captured" type="button">Captured</button>
+        <button class="filter-btn" data-filter="backup" type="button">Backup</button>
+      </div>
+
+      <div class="day-list" id="dayList"></div>
+    </section>
+
+    <!-- VIEW 2: LIVE 29-DAY POSTER STUDIO -->
+    <section class="view-panel" id="panelPoster">
+      <div class="studio-card">
+        <div class="studio-head">
+          <div>
+            <div class="studio-title">Live 29-Day Poster Preview</div>
+            <div class="studio-sub">Timeless layout • Pure #000000 • Stored offline in IndexedDB</div>
+          </div>
+          <button class="btn-secondary" id="redrawPosterBtn" type="button">&#8635; Refresh</button>
+        </div>
+        <div class="poster-canvas-wrap">
+          <canvas id="posterCanvas" width="1800" height="1960"></canvas>
+        </div>
+        <button class="btn-primary" id="downloadPosterBtn" type="button">
+          &#11015; Download High-Res Poster PNG
+        </button>
       </div>
     </section>
 
-    <div class="filters" id="filters">
-      <button class="filter-btn active" data-filter="all" type="button">All (29)</button>
-      <button class="filter-btn" data-filter="pending" type="button">Pending</button>
-      <button class="filter-btn" data-filter="captured" type="button">Captured</button>
-      <button class="filter-btn" data-filter="backup" type="button">Backup</button>
-      <button class="filter-btn" data-filter="evening" type="button">Evening</button>
-      <button class="filter-btn" data-filter="morning" type="button">Morning</button>
-    </div>
-
-    <section class="day-list" id="dayList"></section>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <footer class="footer">
-      <span>All dates &amp; windows in IST (UTC+5:30) • Works offline</span>
-      <button class="link-reset" id="resetBtn" type="button">Reset progress</button>
+      <span>100% offline astronomy • IndexedDB photo studio</span>
+      <button class="link-btn" id="resetBtn" type="button">Reset all progress &amp; photos</button>
     </footer>
   </main>
 
+  <!-- Hidden file input for photo uploads -->
+  <input type="file" id="photoInput" accept="image/*" style="display:none" />
+
+  <!-- Location Modal -->
+  <div class="modal-backdrop" id="locModal">
+    <div class="modal">
+      <h3>Observation Location</h3>
+      <p>Defaults to Kunnattunad, Kerala if GPS is denied or offline.</p>
+      <label for="inName">Label</label>
+      <input id="inName" type="text" placeholder="Kunnattunad, Kerala" />
+      <label for="inLat">Latitude (°N positive, °S negative)</label>
+      <input id="inLat" type="number" step="0.0001" placeholder="10.02" />
+      <label for="inLon">Longitude (°E positive, °W negative)</label>
+      <input id="inLon" type="number" step="0.0001" placeholder="76.43" />
+      <div class="modal-btns">
+        <button class="btn-secondary" id="locCancelBtn" type="button">Cancel</button>
+        <button class="btn-primary" id="locSaveBtn" type="button" style="margin-top:0;">Save Location</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const SCHEDULE = [
-      { day: 1,  dateLabel: "Fri, Jan 8, 2027",  phase: "Waxing Crescent", illum: 1,   litText: "~1% lit",  shift: "evening", startISO: "2027-01-08T18:25:00+05:30", endISO: "2027-01-08T18:40:00+05:30", windowText: "6:25 PM – 6:40 PM", dir: "Very low West",      note: "Sets 6:48 PM — critical twilight window.", iso: "ISO 400–800", shutter: "1/30–1/10s", timer: "3s + Tripod" },
-      { day: 2,  dateLabel: "Sat, Jan 9",        phase: "Waxing Crescent", illum: 2,   litText: "2% lit",   shift: "evening", startISO: "2027-01-09T18:35:00+05:30", endISO: "2027-01-09T19:05:00+05:30", windowText: "6:35 PM – 7:05 PM", dir: "Low West",           note: "Clear western horizon essential.", iso: "ISO 400",     shutter: "1/60–1/15s", timer: "3s + Tripod" },
-      { day: 3,  dateLabel: "Sun, Jan 10",       phase: "Waxing Crescent", illum: 6,   litText: "6% lit",   shift: "evening", startISO: "2027-01-10T18:45:00+05:30", endISO: "2027-01-10T19:30:00+05:30", windowText: "6:45 PM – 7:30 PM", dir: "West-Southwest",     note: "Lovely thin golden crescent.", iso: "ISO 200–400", shutter: "1/125–1/30s", timer: "3s + Tripod" },
-      { day: 4,  dateLabel: "Mon, Jan 11",       phase: "Waxing Crescent", illum: 11,  litText: "11% lit",  shift: "evening", startISO: "2027-01-11T19:00:00+05:30", endISO: "2027-01-11T20:00:00+05:30", windowText: "7:00 PM – 8:00 PM", dir: "West",               note: "Watch for earthshine on the dark limb.", iso: "ISO 200–400", shutter: "1/125s (1s for earthshine)", timer: "3s + Tripod" },
-      { day: 5,  dateLabel: "Tue, Jan 12",       phase: "Waxing Crescent", illum: 18,  litText: "18% lit",  shift: "evening", startISO: "2027-01-12T19:15:00+05:30", endISO: "2027-01-12T20:30:00+05:30", windowText: "7:15 PM – 8:30 PM", dir: "West",               note: "Good altitude after nautical twilight.", iso: "ISO 200",     shutter: "1/160–1/125s", timer: "3s + Tripod" },
-      { day: 6,  dateLabel: "Wed, Jan 13",       phase: "Waxing Crescent", illum: 27,  litText: "27% lit",  shift: "evening", startISO: "2027-01-13T19:30:00+05:30", endISO: "2027-01-13T21:00:00+05:30", windowText: "7:30 PM – 9:00 PM", dir: "High West",          note: "Crisp terminator craters appear.", iso: "ISO 100–200", shutter: "1/200–1/125s", timer: "3s + Tripod" },
-      { day: 7,  dateLabel: "Thu, Jan 14",       phase: "Waxing Crescent", illum: 36,  litText: "36% lit",  shift: "evening", startISO: "2027-01-14T19:30:00+05:30", endISO: "2027-01-14T21:30:00+05:30", windowText: "7:30 PM – 9:30 PM", dir: "High West",          note: "Keep exposure low to protect bright limb.", iso: "ISO 100",     shutter: "1/250s", timer: "3s + Tripod" },
-      { day: 8,  dateLabel: "Fri, Jan 15",       phase: "First Quarter",   illum: 47,  litText: "47% lit",  shift: "evening", startISO: "2027-01-15T19:30:00+05:30", endISO: "2027-01-15T22:00:00+05:30", windowText: "7:30 PM – 10:00 PM", dir: "Overhead \u2192 West", note: "First Quarter — peak crater relief along terminator.", iso: "ISO 100",     shutter: "1/250–1/320s", timer: "3s + Tripod" },
-      { day: 9,  dateLabel: "Sat, Jan 16",       phase: "Waxing Gibbous",  illum: 58,  litText: "58% lit",  shift: "evening", startISO: "2027-01-16T19:30:00+05:30", endISO: "2027-01-16T22:30:00+05:30", windowText: "7:30 PM – 10:30 PM", dir: "High Overhead",      note: "Very sharp air overhead — minimal haze.", iso: "ISO 100",     shutter: "1/320s", timer: "3s + Tripod" },
-      { day: 10, dateLabel: "Sun, Jan 17",       phase: "Waxing Gibbous",  illum: 68,  litText: "68% lit",  shift: "evening", startISO: "2027-01-17T19:30:00+05:30", endISO: "2027-01-17T23:00:00+05:30", windowText: "7:30 PM – 11:00 PM", dir: "High Overhead",      note: "Brace tightly when aiming straight up.", iso: "ISO 100",     shutter: "1/320–1/400s", timer: "3s + Tripod" },
-      { day: 11, dateLabel: "Mon, Jan 18",       phase: "Waxing Gibbous",  illum: 78,  litText: "78% lit",  shift: "evening", startISO: "2027-01-18T20:00:00+05:30", endISO: "2027-01-18T23:00:00+05:30", windowText: "8:00 PM – 11:00 PM", dir: "East \u2192 Overhead", note: "Wait until past 30° altitude for crisp detail.", iso: "ISO 100",     shutter: "1/400s", timer: "3s + Tripod" },
-      { day: 12, dateLabel: "Tue, Jan 19",       phase: "Waxing Gibbous",  illum: 87,  litText: "87% lit",  shift: "evening", startISO: "2027-01-19T20:00:00+05:30", endISO: "2027-01-19T23:00:00+05:30", windowText: "8:00 PM – 11:00 PM", dir: "East \u2192 Overhead", note: "Bright surface — drop EV slider cleanly.", iso: "ISO 100",     shutter: "1/400–1/500s", timer: "3s + Tripod" },
-      { day: 13, dateLabel: "Wed, Jan 20",       phase: "Waxing Gibbous",  illum: 94,  litText: "94% lit",  shift: "evening", startISO: "2027-01-20T20:30:00+05:30", endISO: "2027-01-20T23:30:00+05:30", windowText: "8:30 PM – 11:30 PM", dir: "High East",          note: "Check maria focus carefully.", iso: "ISO 100",     shutter: "1/500s", timer: "3s + Tripod" },
-      { day: 14, dateLabel: "Thu, Jan 21",       phase: "Waxing Gibbous",  illum: 98,  litText: "98% lit",  shift: "evening", startISO: "2027-01-21T20:30:00+05:30", endISO: "2027-01-21T23:30:00+05:30", windowText: "8:30 PM – 11:30 PM", dir: "High East",          note: "Nearly full — super bright disc.", iso: "ISO 100",     shutter: "1/500–1/640s", timer: "3s + Tripod" },
-      { day: 15, dateLabel: "Fri, Jan 22",       phase: "Full Moon",       illum: 100, litText: "100% lit", shift: "evening", startISO: "2027-01-22T20:30:00+05:30", endISO: "2027-01-22T23:30:00+05:30", windowText: "8:30 PM – 11:30 PM", dir: "High East",          note: "Full Wolf Supermoon — avoid overexposing Tycho rays.", iso: "ISO 50–100",  shutter: "1/640–1/800s", timer: "3s + Tripod" },
-      { day: 16, dateLabel: "Sat, Jan 23",       phase: "Waning Gibbous",  illum: 99,  litText: "99% lit",  shift: "evening", startISO: "2027-01-23T20:45:00+05:30", endISO: "2027-01-23T23:00:00+05:30", windowText: "8:45 PM – 11:00 PM", dir: "East",               note: "Subtle shadow begins returning on the right edge.", iso: "ISO 50–100",  shutter: "1/640s", timer: "3s + Tripod" },
-      { day: 17, dateLabel: "Sun, Jan 24",       phase: "Waning Gibbous",  illum: 95,  litText: "95% lit",  shift: "evening", startISO: "2027-01-24T21:45:00+05:30", endISO: "2027-01-24T23:30:00+05:30", windowText: "9:45 PM – 11:30 PM", dir: "East",               note: "Rising later each night — wait for clear air.", iso: "ISO 100",     shutter: "1/500s", timer: "3s + Tripod" },
-      { day: 18, dateLabel: "Mon, Jan 25",       phase: "Waning Gibbous",  illum: 89,  litText: "89% lit",  shift: "evening", startISO: "2027-01-25T22:30:00+05:30", endISO: "2027-01-26T00:00:00+05:30", windowText: "10:30 PM – 12:00 AM", dir: "East",              note: "Late night eastern window.", iso: "ISO 100",     shutter: "1/400–1/500s", timer: "3s + Tripod" },
-      { day: 19, dateLabel: "Tue, Jan 26",       phase: "Waning Gibbous",  illum: 81,  litText: "81% lit",  shift: "evening", startISO: "2027-01-26T23:15:00+05:30", endISO: "2027-01-27T00:30:00+05:30", windowText: "11:15 PM – 12:30 AM", dir: "East",              note: "Midnight crossing — good cool steady air.", iso: "ISO 100",     shutter: "1/400s", timer: "3s + Tripod" },
-      { day: 20, dateLabel: "Wed, Jan 27",       phase: "Waning Gibbous",  illum: 72,  litText: "72% lit",  shift: "evening", startISO: "2027-01-28T00:00:00+05:30", endISO: "2027-01-28T01:00:00+05:30", windowText: "12:00 AM – 1:00 AM (Jan 28)", dir: "East \u2192 Overhead", note: "Last late-night shoot before switching to dawn!", iso: "ISO 100", shutter: "1/320–1/400s", timer: "3s + Tripod" },
-      { day: 21, dateLabel: "Fri, Jan 29 AM",    phase: "Waning Gibbous",  illum: 62,  litText: "62% lit",  shift: "morning", startISO: "2027-01-29T05:30:00+05:30", endISO: "2027-01-29T06:15:00+05:30", windowText: "5:30 AM – 6:15 AM", dir: "High Overhead \u2192 West", note: "Morning shoot begins — crisp pre-dawn air.", iso: "ISO 100", shutter: "1/320s", timer: "3s + Tripod" },
-      { day: 22, dateLabel: "Sat, Jan 30 AM",    phase: "Last Quarter",    illum: 52,  litText: "52% lit",  shift: "morning", startISO: "2027-01-30T05:30:00+05:30", endISO: "2027-01-30T06:15:00+05:30", windowText: "5:30 AM – 6:15 AM", dir: "High Overhead",      note: "Last Quarter — razor-sharp terminator shadows.", iso: "ISO 100",     shutter: "1/250–1/320s", timer: "3s + Tripod" },
-      { day: 23, dateLabel: "Sun, Jan 31 AM",    phase: "Waning Crescent", illum: 42,  litText: "42% lit",  shift: "morning", startISO: "2027-01-31T05:30:00+05:30", endISO: "2027-01-31T06:15:00+05:30", windowText: "5:30 AM – 6:15 AM", dir: "High Southeast",     note: "Smooth transition into waning crescent.", iso: "ISO 100",     shutter: "1/250s", timer: "3s + Tripod" },
-      { day: 24, dateLabel: "Mon, Feb 1 AM",     phase: "Waning Crescent", illum: 33,  litText: "33% lit",  shift: "morning", startISO: "2027-02-01T05:30:00+05:30", endISO: "2027-02-01T06:15:00+05:30", windowText: "5:30 AM – 6:15 AM", dir: "Southeast",          note: "Check lens for morning dew.", iso: "ISO 100–200", shutter: "1/200s", timer: "3s + Tripod" },
-      { day: 25, dateLabel: "Tue, Feb 2 AM",     phase: "Waning Crescent", illum: 24,  litText: "24% lit",  shift: "morning", startISO: "2027-02-02T05:30:00+05:30", endISO: "2027-02-02T06:15:00+05:30", windowText: "5:30 AM – 6:15 AM", dir: "East-Southeast",     note: "Gorgeous pre-dawn blue-hour backdrop.", iso: "ISO 200",     shutter: "1/160s", timer: "3s + Tripod" },
-      { day: 26, dateLabel: "Wed, Feb 3 AM",     phase: "Waning Crescent", illum: 16,  litText: "16% lit",  shift: "morning", startISO: "2027-02-03T05:45:00+05:30", endISO: "2027-02-03T06:20:00+05:30", windowText: "5:45 AM – 6:20 AM", dir: "East",               note: "Look for faint earthshine as sky brightens.", iso: "ISO 200–400", shutter: "1/125s", timer: "3s + Tripod" },
-      { day: 27, dateLabel: "Thu, Feb 4 AM",     phase: "Waning Crescent", illum: 9,   litText: "9% lit",   shift: "morning", startISO: "2027-02-04T05:50:00+05:30", endISO: "2027-02-04T06:25:00+05:30", windowText: "5:50 AM – 6:25 AM", dir: "Low East",           note: "Warm horizon glow — clear eastern view.", iso: "ISO 200–400", shutter: "1/100–1/60s", timer: "3s + Tripod" },
-      { day: 28, dateLabel: "Fri, Feb 5 AM",     phase: "Waning Crescent", illum: 4,   litText: "4% lit",   shift: "morning", startISO: "2027-02-05T06:00:00+05:30", endISO: "2027-02-05T06:25:00+05:30", windowText: "6:00 AM – 6:25 AM", dir: "Low East",           note: "Very thin dawn crescent.", iso: "ISO 400",     shutter: "1/60–1/30s", timer: "3s + Tripod" },
-      { day: 29, dateLabel: "Sat, Feb 6 AM",     phase: "Waning Crescent", illum: 1,   litText: "~1% lit",  shift: "morning", startISO: "2027-02-06T06:10:00+05:30", endISO: "2027-02-06T06:30:00+05:30", windowText: "6:10 AM – 6:30 AM", dir: "Very low East",      note: "Final pre-dawn crescent — complete the 29-day cycle!", iso: "ISO 400–800", shutter: "1/30–1/15s", timer: "3s + Tripod" }
-    ];
+    /* =====================================================================
+       1. Embedded Offline SunCalc Lunar Astronomy Module (MIT-licensed math)
+          Works 100% offline with zero CDN dependency.
+       ===================================================================== */
+    const SunCalc = (() => {
+      const PI = Math.PI, sin = Math.sin, cos = Math.cos, tan = Math.tan,
+            asin = Math.asin, atan = Math.atan2, acos = Math.acos, rad = PI / 180;
+      const dayMs = 1000 * 60 * 60 * 24, J1970 = 2440588, J2000 = 2451545;
+      const e = rad * 23.4397;
+
+      const toJulian = (d) => d.valueOf() / dayMs - 0.5 + J1970;
+      const fromJulian = (j) => new Date((j + 0.5 - J1970) * dayMs);
+      const toDays = (d) => toJulian(d) - J2000;
+
+      const rightAscension = (l, b) => atan(sin(l) * cos(e) - tan(b) * sin(e), cos(l));
+      const declination = (l, b) => asin(sin(b) * cos(e) + cos(b) * sin(e) * sin(l));
+      const azimuth = (H, phi, dec) => atan(sin(H), cos(H) * sin(phi) - tan(dec) * cos(phi));
+      const altitude = (H, phi, dec) => asin(sin(phi) * sin(dec) + cos(phi) * cos(dec) * cos(H));
+      const siderealTime = (d, lw) => rad * (280.16 + 360.9856235 * d) - lw;
+
+      const astroRefraction = (h) => {
+        if (h < 0) h = 0;
+        return 0.0002967 / Math.tan(h + 0.00312536 / (h + 0.08901179));
+      };
+
+      const solarMeanAnomaly = (d) => rad * (357.5291 + 0.98560028 * d);
+      const eclipticLongitude = (M) => {
+        const C = rad * (1.9148 * sin(M) + 0.02 * sin(2 * M) + 0.0003 * sin(3 * M));
+        return M + C + rad * 102.9372 + PI;
+      };
+      const sunCoords = (d) => {
+        const M = solarMeanAnomaly(d), L = eclipticLongitude(M);
+        return { dec: declination(L, 0), ra: rightAscension(L, 0) };
+      };
+      const moonCoords = (d) => {
+        const L = rad * (218.316 + 13.176396 * d);
+        const M = rad * (134.963 + 13.064993 * d);
+        const F = rad * (93.272 + 13.229350 * d);
+        const l = L + rad * 6.289 * sin(M);
+        const b = rad * 5.128 * sin(F);
+        const dt = 385001 - 20905 * cos(M);
+        return { ra: rightAscension(l, b), dec: declination(l, b), dist: dt };
+      };
+
+      const hoursLater = (date, h) => new Date(date.valueOf() + h * dayMs / 24);
+
+      function getMoonPosition(date, lat, lng) {
+        const lw = rad * -lng, phi = rad * lat, d = toDays(date);
+        const c = moonCoords(d);
+        const H = siderealTime(d, lw) - c.ra;
+        let h = altitude(H, phi, c.dec);
+        h += astroRefraction(h);
+        const az = azimuth(H, phi, c.dec) + PI; // 0 = N, PI/2 = E, PI = S, 3PI/2 = W
+        return {
+          altitudeRad: h,
+          altitudeDeg: h / rad,
+          azimuthRad: az,
+          azimuthDeg: ((az / rad) % 360 + 360) % 360,
+          distance: c.dist
+        };
+      }
+
+      function getMoonIllumination(date) {
+        const d = toDays(date || new Date());
+        const s = sunCoords(d), m = moonCoords(d);
+        const sdist = 149598000;
+        const phi = acos(sin(s.dec) * sin(m.dec) + cos(s.dec) * cos(m.dec) * cos(s.ra - m.ra));
+        const inc = atan(sdist * sin(phi), m.dist - sdist * cos(phi));
+        const angle = atan(
+          cos(s.dec) * sin(s.ra - m.ra),
+          sin(s.dec) * cos(m.dec) - cos(s.dec) * sin(m.dec) * cos(s.ra - m.ra)
+        );
+        const fraction = (1 + cos(inc)) / 2;
+        const phase = 0.5 + 0.5 * inc * (angle < 0 ? -1 : 1) / PI;
+        return { fraction, phase, angle, ageDays: phase * 29.530588853 };
+      }
+
+      function getMoonTimes(date, lat, lng) {
+        const t = new Date(date.valueOf());
+        t.setHours(0, 0, 0, 0);
+        const hc = 0.133 * rad;
+        let h0 = getMoonPosition(t, lat, lng).altitudeRad - hc;
+        let rise = null, set = null, ye = 0;
+
+        for (let i = 1; i <= 24; i += 2) {
+          const h1 = getMoonPosition(hoursLater(t, i), lat, lng).altitudeRad - hc;
+          const h2 = getMoonPosition(hoursLater(t, i + 1), lat, lng).altitudeRad - hc;
+          const a = (h0 + h2) / 2 - h1;
+          const b = (h2 - h0) / 2;
+          const xe = -b / (2 * a);
+          ye = (a * xe + b) * xe + h1;
+          const disc = b * b - 4 * a * h1;
+          let roots = 0, x1 = 0, x2 = 0;
+
+          if (disc >= 0) {
+            const dx = Math.sqrt(disc) / (Math.abs(a) * 2);
+            x1 = xe - dx; x2 = xe + dx;
+            if (Math.abs(x1) <= 1) roots++;
+            if (Math.abs(x2) <= 1) roots++;
+            if (x1 < -1) x1 = x2;
+          }
+
+          if (roots === 1) {
+            if (h0 < 0) rise = i + x1; else set = i + x1;
+          } else if (roots === 2) {
+            rise = i + (ye < 0 ? x2 : x1);
+            set = i + (ye < 0 ? x1 : x2);
+          }
+          if (rise !== null && set !== null) break;
+          h0 = h2;
+        }
+        return {
+          rise: rise !== null ? hoursLater(t, rise) : null,
+          set: set !== null ? hoursLater(t, set) : null
+        };
+      }
+
+      function getPeakTransit(date, lat, lng) {
+        const start = new Date(date.valueOf());
+        start.setHours(0, 0, 0, 0);
+        let bestTime = start, bestAlt = -999;
+        for (let m = 0; m <= 24 * 60; m += 10) {
+          const sample = new Date(start.getTime() + m * 60000);
+          const pos = getMoonPosition(sample, lat, lng);
+          if (pos.altitudeDeg > bestAlt) {
+            bestAlt = pos.altitudeDeg;
+            bestTime = sample;
+          }
+        }
+        return { time: bestTime, altitudeDeg: bestAlt };
+      }
+
+      return { getMoonPosition, getMoonIllumination, getMoonTimes, getPeakTransit };
+    })();
+
+    /* =====================================================================
+       2. App State, Persistence (localStorage + IndexedDB for 29 photos)
+       ===================================================================== */
+    const DEFAULT_LOC = { name: "Kunnattunad, Kerala", lat: 10.02, lon: 76.43 };
+    const LS_LOC = "lunar_studio_loc_v1";
+    const LS_STATUS = "lunar_studio_status_v1";
+    const LS_PREP = "lunar_studio_prep_v1";
+    const SYNODIC = 29.530588853;
 
     const PREP_ITEMS = [
       { id: "lens", label: "Clean Lens" },
-      { id: "focus", label: "Lock Focus & Drop Exposure" },
-      { id: "timer", label: "3-Sec Timer + Tripod/Wall" },
+      { id: "focus", label: "Lock Focus & Drop EV" },
+      { id: "timer", label: "3-Sec Timer + Tripod" },
       { id: "zoom", label: "Optical Zoom Only" }
     ];
 
-    const STORAGE_KEY_STATUS = "lunar_shoot_2027_status_v1";
-    const STORAGE_KEY_PREP = "lunar_shoot_2027_prep_v1";
-
-    let statuses = JSON.parse(localStorage.getItem(STORAGE_KEY_STATUS) || "{}");
-    let prepState = JSON.parse(localStorage.getItem(STORAGE_KEY_PREP) || "{}");
+    let locationData = JSON.parse(localStorage.getItem(LS_LOC) || "null") || { ...DEFAULT_LOC };
+    let dayStatuses = JSON.parse(localStorage.getItem(LS_STATUS) || "{}");
+    let prepState = JSON.parse(localStorage.getItem(LS_PREP) || "{}");
+    let photoCache = {}; // day (1..29) -> dataURL
     let activeFilter = "all";
-    let deferredInstallPrompt = null;
+    let pendingUploadDay = null;
+    let forecastData = null;
 
-    function saveStatuses() {
-      localStorage.setItem(STORAGE_KEY_STATUS, JSON.stringify(statuses));
+    // IndexedDB helpers
+    const DB_NAME = "LunarStudioDB";
+    const STORE_NAME = "photos";
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
     }
 
-    function savePrep() {
-      localStorage.setItem(STORAGE_KEY_PREP, JSON.stringify(prepState));
+    async function dbPutPhoto(day, dataUrl) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put(dataUrl, day);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
     }
 
-    function getStatus(day) {
-      return statuses[day] || "pending";
+    async function dbLoadAllPhotos() {
+      try {
+        const db = await openDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(STORE_NAME, "readonly");
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.openCursor();
+          const map = {};
+          req.onsuccess = () => {
+            const cur = req.result;
+            if (cur) {
+              map[cur.key] = cur.value;
+              cur.continue();
+            } else {
+              resolve(map);
+            }
+          };
+          req.onerror = () => resolve({});
+        });
+      } catch {
+        return {};
+      }
+    }
+
+    async function dbClearPhotos() {
+      const db = await openDB();
+      return new Promise((resolve) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
     }
 
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => { el.textContent = ""; }, 3600);
+      clearTimeout(window.__tTimer);
+      window.__tTimer = setTimeout(() => { el.textContent = ""; }, 3500);
     }
 
-    // Dynamic crisp SVG moon icon matching illumination % and waxing (right) vs waning (left)
-    function moonSVG(day, illum, size) {
-      const r = size * 0.42;
-      const cx = size / 2;
-      const cy = size / 2;
-      const f = Math.max(0, Math.min(1, illum / 100));
-      const waxing = day <= 15;
+    /* =====================================================================
+       3. Helpers: Compass, Phase Name, Camera Settings, SVG Moon
+       ===================================================================== */
+    function compassDir(deg) {
+      const dirs = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
+      return dirs[Math.round(deg / 22.5) % 16];
+    }
+
+    function phaseNameFromCycle(phase) {
+      if (phase < 0.04 || phase >= 0.96) return "New Moon";
+      if (phase < 0.22) return "Waxing Crescent";
+      if (phase < 0.28) return "First Quarter";
+      if (phase < 0.46) return "Waxing Gibbous";
+      if (phase < 0.54) return "Full Moon";
+      if (phase < 0.72) return "Waning Gibbous";
+      if (phase < 0.78) return "Last Quarter";
+      return "Waning Crescent";
+    }
+
+    function phaseForDayNum(day) {
+      if (day <= 1 || day >= 29) return "New Moon";
+      if (day <= 6) return "Waxing Crescent";
+      if (day <= 8) return "First Quarter";
+      if (day <= 13) return "Waxing Gibbous";
+      if (day <= 16) return "Full Moon";
+      if (day <= 21) return "Waning Gibbous";
+      if (day <= 23) return "Last Quarter";
+      return "Waning Crescent";
+    }
+
+    function illumForDayNum(day) {
+      const age = day - 0.5;
+      return Math.round(((1 - Math.cos(2 * Math.PI * age / SYNODIC)) / 2) * 100);
+    }
+
+    function recommendCamera(illumPct) {
+      if (illumPct <= 5) return { iso: "ISO 400–800", shutter: "1/30–1/10s", tip: "3s + Tripod" };
+      if (illumPct <= 20) return { iso: "ISO 200–400", shutter: "1/125–1/30s", tip: "3s + Tripod" };
+      if (illumPct <= 45) return { iso: "ISO 100–200", shutter: "1/250–1/125s", tip: "Drop EV" };
+      if (illumPct <= 75) return { iso: "ISO 100", shutter: "1/320s", tip: "Drop EV" };
+      if (illumPct <= 95) return { iso: "ISO 100", shutter: "1/500s", tip: "Optical Zoom" };
+      return { iso: "ISO 50–100", shutter: "1/640–1/800s", tip: "Anti-Blowout" };
+    }
+
+    function fmtTime(d) {
+      if (!d) return "—";
+      return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", hour12: true });
+    }
+
+    function moonSVG(illumPct, waxing, size) {
+      const r = size * 0.42, cx = size / 2, cy = size / 2;
+      const f = Math.max(0, Math.min(1, illumPct / 100));
       if (f >= 0.99) {
-        return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">
-          <circle cx="${cx}" cy="${cy}" r="${r}" fill="#EAE6DC" stroke="#303440" stroke-width="1"/>
+        return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="#EAE6DC" stroke="#2D323E" stroke-width="1"/>
         </svg>`;
       }
       if (f <= 0.01) {
-        return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">
-          <circle cx="${cx}" cy="${cy}" r="${r}" fill="#0D0F14" stroke="#3A3F4D" stroke-width="1.2"/>
-          <path d="M ${cx} ${cy - r} A ${r} ${r} 0 0 ${waxing ? 1 : 0} ${cx} ${cy + r}" fill="none" stroke="#D4AF37" stroke-width="1.8" opacity="0.8"/>
+        return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="#0B0D11" stroke="#363B48" stroke-width="1.2"/>
+          <path d="M ${cx} ${cy - r} A ${r} ${r} 0 0 ${waxing ? 1 : 0} ${cx} ${cy + r}" fill="none" stroke="#D4AF37" stroke-width="1.5" opacity="0.8"/>
         </svg>`;
       }
-      // Terminator ellipse x-radius: r * (1 - 2*f)
       const rx = Math.abs(r * (1 - 2 * f));
-      const sweepOuter = waxing ? 1 : 0;
-      const sweepInner = f < 0.5 ? (waxing ? 0 : 1) : (waxing ? 1 : 0);
-      const d = `M ${cx} ${cy - r} A ${r} ${r} 0 0 ${sweepOuter} ${cx} ${cy + r} A ${rx.toFixed(2)} ${r} 0 0 ${sweepInner} ${cx} ${cy - r} Z`;
-      return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">
-        <circle cx="${cx}" cy="${cy}" r="${r}" fill="#0C0E13" stroke="#252832" stroke-width="1"/>
+      const so = waxing ? 1 : 0;
+      const si = f < 0.5 ? (waxing ? 0 : 1) : (waxing ? 1 : 0);
+      const d = `M ${cx} ${cy - r} A ${r} ${r} 0 0 ${so} ${cx} ${cy + r} A ${rx.toFixed(2)} ${r} 0 0 ${si} ${cx} ${cy - r} Z`;
+      return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="#0B0D11" stroke="#252832" stroke-width="1"/>
         <path d="${d}" fill="#EAE6DC"/>
       </svg>`;
     }
 
+    /* =====================================================================
+       4. Sky Arc SVG (East -> Overhead -> West) with live glowing Moon dot
+       ===================================================================== */
+    function buildSkyArcSVG(now, lat, lon, rise, set, peak) {
+      const W = 520, H = 185;
+      const cx = W / 2, baseY = 148, rx = 205, ry = 108;
+
+      // Sample 24h around peak transit to map East (left) -> Zenith (top) -> West (right)
+      const peakAlt = Math.max(15, peak.altitudeDeg);
+      const pts = [];
+      const refStart = new Date(peak.time.getTime() - 6.5 * 3600000);
+      for (let i = 0; i <= 36; i++) {
+        const t = new Date(refStart.getTime() + (i / 36) * 13 * 3600000);
+        const pos = SunCalc.getMoonPosition(t, lat, lon);
+        if (pos.altitudeDeg >= -4) {
+          const frac = i / 36; // 0 = East side, 0.5 = Peak, 1 = West side
+          const x = cx - rx + frac * (rx * 2);
+          const normAlt = Math.max(0, Math.min(1, pos.altitudeDeg / peakAlt));
+          const y = baseY - normAlt * ry;
+          pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+        }
+      }
+      // Fallback smooth parabola if moon never rises above horizon
+      const pathD = pts.length > 4
+        ? `M ${pts.join(" L ")}`
+        : `M ${cx - rx} ${baseY} Q ${cx} ${baseY - ry * 1.4} ${cx + rx} ${baseY}`;
+
+      // Live moon dot position along arc
+      const nowPos = SunCalc.getMoonPosition(now, lat, lon);
+      const diffHours = (now.getTime() - peak.time.getTime()) / 3600000;
+      const clampedFrac = Math.max(0.02, Math.min(0.98, 0.5 + diffHours / 13));
+      const dotX = cx - rx + clampedFrac * (rx * 2);
+      const dotAltNorm = Math.max(0, Math.min(1, nowPos.altitudeDeg / peakAlt));
+      const dotY = nowPos.altitudeDeg >= 0 ? baseY - dotAltNorm * ry : baseY + 12;
+      const visible = nowPos.altitudeDeg > 0;
+
+      return `<svg class="arc-svg" viewBox="0 0 ${W} ${H}" aria-label="Moon Sky Path Arc">
+        <defs>
+          <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#D4AF37" stop-opacity="0.9"/>
+            <stop offset="45%" stop-color="#D4AF37" stop-opacity="0.3"/>
+            <stop offset="100%" stop-color="#D4AF37" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <!-- Horizon line -->
+        <line x1="24" y1="${baseY}" x2="${W - 24}" y2="${baseY}" stroke="#272C38" stroke-width="1.5"/>
+        <!-- Overhead zenith guide -->
+        <line x1="${cx}" y1="26" x2="${cx}" y2="${baseY}" stroke="#1C2029" stroke-width="1" stroke-dasharray="3 4"/>
+        <!-- Trajectory arc -->
+        <path d="${pathD}" fill="none" stroke="#D4AF37" stroke-width="2" stroke-opacity="0.55"/>
+        <!-- Peak marker -->
+        <circle cx="${cx}" cy="${baseY - ry}" r="3.5" fill="#1F222A" stroke="#D4AF37" stroke-width="1.5"/>
+        <text x="${cx}" y="18" fill="#8E95A5" font-size="10.5" text-anchor="middle" font-weight="600">OVERHEAD • ${fmtTime(peak.time)}</text>
+        <!-- Live moon marker -->
+        ${visible
+          ? `<circle cx="${dotX.toFixed(1)}" cy="${dotY.toFixed(1)}" r="15" fill="url(#moonGlow)"/>
+             <circle cx="${dotX.toFixed(1)}" cy="${dotY.toFixed(1)}" r="5.5" fill="#F5F3EC" stroke="#D4AF37" stroke-width="2"/>`
+          : `<circle cx="${dotX.toFixed(1)}" cy="${dotY.toFixed(1)}" r="4.5" fill="#1A1D24" stroke="#5B6170" stroke-width="1.5"/>`
+        }
+        <!-- Horizon labels -->
+        <text x="${cx - rx}" y="${baseY + 20}" fill="#D4AF37" font-size="11" font-weight="700" text-anchor="middle">E</text>
+        <text x="${cx - rx}" y="${baseY + 33}" fill="#8E95A5" font-size="9.5" text-anchor="middle">Rise ${fmtTime(rise)}</text>
+        <text x="${cx}" y="${baseY + 22}" fill="#5B6170" font-size="9.5" text-anchor="middle">HORIZON</text>
+        <text x="${cx + rx}" y="${baseY + 20}" fill="#D4AF37" font-size="11" font-weight="700" text-anchor="middle">W</text>
+        <text x="${cx + rx}" y="${baseY + 33}" fill="#8E95A5" font-size="9.5" text-anchor="middle">Set ${fmtTime(set)}</text>
+      </svg>`;
+    }
+
+    /* =====================================================================
+       5. Live Weather / Cloud-Cover Forecast (Open-Meteo, no API key)
+       ===================================================================== */
+    async function fetchCloudForecast() {
+      const { lat, lon } = locationData;
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,visibility&timezone=auto&forecast_days=2`;
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("Weather unavailable");
+        forecastData = await res.json();
+        renderHero();
+      } catch {
+        forecastData = null;
+      }
+    }
+
+    function getSkyClarity(now, lat, lon) {
+      if (!forecastData || !forecastData.hourly || !forecastData.hourly.time) {
+        return { badgeClass: "", label: "Forecast Offline", strip: [] };
+      }
+      const { time, cloud_cover, visibility } = forecastData.hourly;
+      const nowMs = now.getTime();
+      // Collect next 6 upcoming hours where moon is above horizon (fallback to next 6h if none)
+      const upHours = [];
+      const fallbackHours = [];
+      for (let i = 0; i < time.length; i++) {
+        const dt = new Date(time[i]);
+        if (dt.getTime() < nowMs - 30 * 60000) continue;
+        const pos = SunCalc.getMoonPosition(dt, lat, lon);
+        const entry = {
+          dt,
+          cloud: Math.round(cloud_cover[i] ?? 0),
+          visKm: visibility && visibility[i] != null ? (visibility[i] / 1000).toFixed(0) : "—"
+        };
+        if (fallbackHours.length < 6) fallbackHours.push(entry);
+        if (pos.altitudeDeg > 0 && upHours.length < 6) upHours.push(entry);
+      }
+      const strip = upHours.length >= 3 ? upHours : fallbackHours;
+      const curCloud = strip.length ? strip[0].cloud : 0;
+      if (curCloud <= 20) return { badgeClass: "sky-clear", label: `Crystal Clear ${curCloud}%`, strip };
+      if (curCloud <= 50) return { badgeClass: "sky-partly", label: `Partly Cloudy ${curCloud}%`, strip };
+      return { badgeClass: "sky-cloudy", label: `Heavy Clouds ${curCloud}%`, strip };
+    }
+
+    /* =====================================================================
+       6. Render Today's Moon Review Card
+       ===================================================================== */
+    function renderHero() {
+      const now = new Date();
+      const { lat, lon } = locationData;
+      const illum = SunCalc.getMoonIllumination(now);
+      const pos = SunCalc.getMoonPosition(now, lat, lon);
+      const times = SunCalc.getMoonTimes(now, lat, lon);
+      const tomorrow = new Date(now.getTime() + 86400000);
+      const timesTmrw = SunCalc.getMoonTimes(tomorrow, lat, lon);
+      const peak = SunCalc.getPeakTransit(now, lat, lon);
+      const sky = getSkyClarity(now, lat, lon);
+
+      const pct = Math.round(illum.fraction * 100);
+      const pname = phaseNameFromCycle(illum.phase);
+      const ageStr = illum.ageDays.toFixed(1);
+      const waxing = illum.phase <= 0.5;
+      const visible = pos.altitudeDeg > 0;
+      const cam = recommendCamera(pct);
+      const azCompass = compassDir(pos.azimuthDeg);
+      const riseDisplay = times.rise
+        ? (times.rise < now && timesTmrw.rise ? `${fmtTime(times.rise)}` : fmtTime(times.rise))
+        : (timesTmrw.rise ? `${fmtTime(timesTmrw.rise)} (tmrw)` : "—");
+      const riseSub = (times.rise && times.rise < now && timesTmrw.rise)
+        ? `Next rise: ${fmtTime(timesTmrw.rise)} tmrw`
+        : "Today";
+
+      const stripHtml = sky.strip.length
+        ? `<div class="forecast-wrap">
+            <div class="forecast-label">
+              <span>6-Hour Cloud Forecast (Moon Up)</span>
+              <span>Open-Meteo</span>
+            </div>
+            <div class="forecast-strip">
+              ${sky.strip.map((h) => {
+                const col = h.cloud <= 20 ? "#4ADE80" : h.cloud <= 50 ? "#FBBF24" : "#F87171";
+                const hrLabel = h.dt.toLocaleTimeString([], { hour: "numeric", hour12: true }).replace(" ", "");
+                return `<div class="fc-cell">
+                  <div class="fc-hr">${hrLabel}</div>
+                  <div class="fc-dot" style="background:${col}"></div>
+                  <div class="fc-pct">${h.cloud}%</div>
+                  <div class="fc-vis">${h.visKm} km</div>
+                </div>`;
+              }).join("")}
+            </div>
+          </div>`
+        : "";
+
+      document.getElementById("heroCard").innerHTML = `
+        <div class="hero-badges">
+          <span class="badge ${visible ? "visible" : ""}">
+            ${visible ? "&#9679; Above Horizon — Visible Now" : "&#9675; Below Horizon"}
+          </span>
+          <span class="badge ${sky.badgeClass}">&#9729; ${sky.label}</span>
+        </div>
+        <div class="hero-main">
+          <div class="hero-moon">${moonSVG(pct, waxing, 88)}</div>
+          <div class="hero-info">
+            <div class="hero-eyebrow">TODAY'S MOON REVIEW</div>
+            <div class="hero-phase">${pname}</div>
+            <div class="hero-meta">${pct}% lit &bull; Day ${ageStr}</div>
+          </div>
+        </div>
+        <div class="arc-box">
+          <div class="arc-title">
+            <span>Horizon-to-Horizon Moon Path</span>
+            <span>${visible ? `Live ${pos.altitudeDeg.toFixed(1)}° ${azCompass}` : "Below Horizon"}</span>
+          </div>
+          ${buildSkyArcSVG(now, lat, lon, times.rise, times.set, peak)}
+        </div>
+        <div class="stats-grid">
+          <div class="stat-tile">
+            <div class="k">Moonrise</div>
+            <div class="v">${riseDisplay}</div>
+            <div class="s">${riseSub}</div>
+          </div>
+          <div class="stat-tile">
+            <div class="k">Moonset</div>
+            <div class="v">${fmtTime(times.set)}</div>
+            <div class="s">Local time</div>
+          </div>
+          <div class="stat-tile">
+            <div class="k">Live Sky Position</div>
+            <div class="v">${pos.altitudeDeg.toFixed(1)}° alt</div>
+            <div class="s">${pos.azimuthDeg.toFixed(0)}° ${azCompass}</div>
+          </div>
+          <div class="stat-tile">
+            <div class="k">Peak Transit</div>
+            <div class="v">${fmtTime(peak.time)}</div>
+            <div class="s">${peak.altitudeDeg.toFixed(0)}° max alt</div>
+          </div>
+        </div>
+        ${stripHtml}
+        <div class="cam-row">
+          <div class="cam-pill"><div class="k">ISO</div><div class="v">${cam.iso}</div></div>
+          <div class="cam-pill"><div class="k">Shutter</div><div class="v">${cam.shutter}</div></div>
+          <div class="cam-pill"><div class="k">Tip</div><div class="v">${cam.tip}</div></div>
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       7. Camera Prep & 29-Day Checklist (with Canvas Auto-Mask + IndexedDB)
+       ===================================================================== */
     function renderPrep() {
       const grid = document.getElementById("prepGrid");
-      const checkedCount = PREP_ITEMS.filter((it) => prepState[it.id]).length;
-      document.getElementById("prepCount").textContent = `${checkedCount} / ${PREP_ITEMS.length} Ready`;
-      grid.innerHTML = PREP_ITEMS.map((it) => {
-        const checked = !!prepState[it.id];
-        return `<button class="prep-chip ${checked ? "checked" : ""}" type="button" data-prep="${it.id}">
-          <span class="prep-box">${checked ? "&#10003;" : ""}</span>
-          <span>${it.label}</span>
+      const count = PREP_ITEMS.filter((i) => prepState[i.id]).length;
+      document.getElementById("prepCount").textContent = `${count} / 4 Ready`;
+      grid.innerHTML = PREP_ITEMS.map((i) => {
+        const ch = !!prepState[i.id];
+        return `<button class="prep-chip ${ch ? "checked" : ""}" data-prep="${i.id}" type="button">
+          <span class="prep-box">${ch ? "&#10003;" : ""}</span>
+          <span>${i.label}</span>
         </button>`;
       }).join("");
       grid.querySelectorAll("[data-prep]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const id = btn.getAttribute("data-prep");
           prepState[id] = !prepState[id];
-          savePrep();
+          localStorage.setItem(LS_PREP, JSON.stringify(prepState));
           renderPrep();
         });
       });
     }
 
-    function getActiveShoot(nowMs) {
-      for (const item of SCHEDULE) {
-        const s = Date.parse(item.startISO);
-        const e = Date.parse(item.endISO);
-        if (nowMs >= s && nowMs <= e) {
-          return { item, mode: "live", targetMs: e };
-        }
-        if (nowMs < s) {
-          return { item, mode: "upcoming", targetMs: s };
-        }
-      }
-      return { item: SCHEDULE[SCHEDULE.length - 1], mode: "done", targetMs: 0 };
-    }
-
-    function formatCountdown(ms) {
-      if (ms <= 0) return "Now";
-      const totalSec = Math.floor(ms / 1000);
-      const d = Math.floor(totalSec / 86400);
-      const h = Math.floor((totalSec % 86400) / 3600);
-      const m = Math.floor((totalSec % 3600) / 60);
-      const s = totalSec % 60;
-      if (d > 0) return `${d}d ${h}h ${m}m ${String(s).padStart(2, "0")}s`;
-      return `${h}h ${m}m ${String(s).padStart(2, "0")}s`;
-    }
-
-    function renderHero() {
-      const nowMs = Date.now();
-      const { item, mode, targetMs } = getActiveShoot(nowMs);
-      const hero = document.getElementById("heroCard");
-      const padDay = String(item.day).padStart(2, "0");
-      const startLabel = item.windowText.split("–")[0].trim();
-
-      let badgeHtml = `<span class="hero-badge">Next Shoot</span>`;
-      let cdLabel = "Countdown to optimal window";
-      let cdVal = formatCountdown(targetMs - nowMs);
-      let cdSub = `Look ${item.dir} at ${startLabel}`;
-
-      if (mode === "live") {
-        badgeHtml = `<span class="hero-badge live">Window Open Now</span>`;
-        cdLabel = "Time remaining in window";
-        cdSub = `Look ${item.dir} now — ${item.windowText}`;
-      } else if (mode === "done") {
-        badgeHtml = `<span class="hero-badge">Project Complete</span>`;
-        cdLabel = "29-Day Cycle Completed";
-        cdVal = "Feb 6, 2027";
-        cdSub = "Drop your photos in Single_Month_Shoot/ and run build_lunar_calendar.py";
-      }
-
-      hero.innerHTML = `
-        <div class="hero-top">
-          ${badgeHtml}
-          <span class="hero-shift">${item.shift === "morning" ? "Morning (Pre-Dawn)" : "Evening"} • ${item.dateLabel}</span>
-        </div>
-        <div class="hero-main">
-          <div class="hero-moon">${moonSVG(item.day, item.illum, 88)}</div>
-          <div class="hero-info">
-            <div class="hero-day">DAY ${padDay} OF 29</div>
-            <div class="hero-phase">${item.phase}</div>
-            <div class="hero-meta">${item.litText} • ${item.windowText}</div>
-          </div>
-        </div>
-        <div class="countdown-bar">
-          <div class="countdown-label">${cdLabel}</div>
-          <div class="countdown-value" id="cdValue">${cdVal}</div>
-          <div class="countdown-sub">${cdSub}</div>
-        </div>
-        <div class="cam-grid">
-          <div class="cam-pill"><div class="k">ISO</div><div class="v">${item.iso}</div></div>
-          <div class="cam-pill"><div class="k">Shutter</div><div class="v">${item.shutter}</div></div>
-          <div class="cam-pill"><div class="k">Timer</div><div class="v">${item.timer}</div></div>
-        </div>
-        <div class="hero-note">${item.note}</div>
-      `;
-    }
-
-    function updateClockAndCountdown() {
-      const now = new Date();
-      const istTimeFmt = new Intl.DateTimeFormat("en-IN", {
-        timeZone: "Asia/Kolkata",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: true
-      }).format(now);
-      const istDateFmt = new Intl.DateTimeFormat("en-IN", {
-        timeZone: "Asia/Kolkata",
-        weekday: "short",
-        day: "numeric",
-        month: "short",
-        year: "numeric"
-      }).format(now);
-
-      document.getElementById("istTime").textContent = `${istTimeFmt.toUpperCase()} IST`;
-      document.getElementById("istDate").textContent = istDateFmt;
-
-      const { mode, targetMs } = getActiveShoot(now.getTime());
-      const cdEl = document.getElementById("cdValue");
-      if (cdEl && mode !== "done") {
-        cdEl.textContent = formatCountdown(targetMs - now.getTime());
-      }
+    function getStatus(day) {
+      if (photoCache[day] && (!dayStatuses[day] || dayStatuses[day] === "pending")) return "captured";
+      return dayStatuses[day] || "pending";
     }
 
     function renderProgress() {
-      let captured = 0;
-      let backup = 0;
-      for (const item of SCHEDULE) {
-        const st = getStatus(item.day);
-        if (st === "captured") captured++;
-        else if (st === "backup") backup++;
+      let cap = 0, bak = 0;
+      for (let d = 1; d <= 29; d++) {
+        const st = getStatus(d);
+        if (st === "captured") cap++;
+        else if (st === "backup") bak++;
       }
-      document.getElementById("progressStats").textContent = `${captured} / 29 Days Captured • ${backup} Backup`;
-      document.getElementById("barCaptured").style.width = `${(captured / 29) * 100}%`;
-      document.getElementById("barBackup").style.width = `${(backup / 29) * 100}%`;
+      document.getElementById("progressStats").textContent = `${cap} / 29 Captured • ${bak} Backup`;
+      document.getElementById("barCap").style.width = `${(cap / 29) * 100}%`;
+      document.getElementById("barBak").style.width = `${(bak / 29) * 100}%`;
     }
 
-    function renderList() {
-      const { item: nextItem } = getActiveShoot(Date.now());
+    function renderDayList() {
+      const nowIllum = SunCalc.getMoonIllumination(new Date());
+      const todayDay = Math.max(1, Math.min(29, Math.round(nowIllum.ageDays) + 1));
       const list = document.getElementById("dayList");
-      const filtered = SCHEDULE.filter((it) => {
-        const st = getStatus(it.day);
-        if (activeFilter === "all") return true;
-        if (activeFilter === "pending") return st === "pending";
-        if (activeFilter === "captured") return st === "captured";
-        if (activeFilter === "backup") return st === "backup";
-        if (activeFilter === "evening") return it.shift === "evening";
-        if (activeFilter === "morning") return it.shift === "morning";
-        return true;
-      });
 
-      if (!filtered.length) {
-        list.innerHTML = `<div class="day-card" style="text-align:center;color:var(--muted);">No days match this filter yet.</div>`;
+      const items = [];
+      for (let d = 1; d <= 29; d++) {
+        const st = getStatus(d);
+        if (activeFilter !== "all" && st !== activeFilter) continue;
+        items.push({ d, st });
+      }
+
+      if (!items.length) {
+        list.innerHTML = `<div class="day-card" style="text-align:center;color:var(--muted);">No days match this filter.</div>`;
         return;
       }
 
-      list.innerHTML = filtered.map((it) => {
-        const st = getStatus(it.day);
-        const padDay = String(it.day).padStart(2, "0");
-        const isNext = it.day === nextItem.day;
-        return `<article class="day-card status-${st} ${isNext ? "is-next" : ""}">
+      list.innerHTML = items.map(({ d, st }) => {
+        const pd = String(d).padStart(2, "0");
+        const ph = phaseForDayNum(d);
+        const il = illumForDayNum(d);
+        const isToday = d === todayDay;
+        const thumb = photoCache[d]
+          ? `<img src="${photoCache[d]}" alt="Day ${pd} moon" />`
+          : moonSVG(il, d <= 15, 44);
+        return `<article class="day-card st-${st} ${isToday ? "is-today" : ""}">
           <div class="day-top">
-            <div class="day-moon">${moonSVG(it.day, it.illum, 44)}</div>
+            <div class="day-thumb">${thumb}</div>
             <div class="day-info">
-              <div class="day-title-row">
-                <span class="day-num">DAY ${padDay}</span>
-                <span class="day-date">${it.dateLabel}</span>
-                <span class="day-shift-tag ${it.shift === "morning" ? "am" : ""}">${it.shift}</span>
+              <div>
+                <span class="day-num">DAY ${pd}</span>
+                ${isToday ? `<span class="day-today-tag">Tonight</span>` : ""}
               </div>
-              <div class="day-phase">${it.phase} <span style="color:var(--gold);font-weight:500;font-size:13px;">• ${it.litText}</span></div>
-              <div class="day-window">${it.windowText} • ${it.dir}</div>
+              <div class="day-phase">${ph}</div>
+              <div class="day-meta">${il}% illuminated${photoCache[d] ? " • Photo saved offline" : ""}</div>
             </div>
           </div>
-          <div class="day-cam">${it.iso} · ${it.shutter} · ${it.timer} — ${it.note}</div>
-          <div class="status-row">
-            <button class="st-btn ${st === "pending" ? "active-pending" : ""}" data-day="${it.day}" data-st="pending" type="button">Pending</button>
-            <button class="st-btn ${st === "captured" ? "active-captured" : ""}" data-day="${it.day}" data-st="captured" type="button">&#10003; Captured</button>
-            <button class="st-btn ${st === "backup" ? "active-backup" : ""}" data-day="${it.day}" data-st="backup" type="button">&#9729; Backup</button>
+          <div class="day-actions">
+            <button class="d-btn upload" data-upload="${d}" type="button">${photoCache[d] ? "&#8635; Replace Photo" : "&#128247; Upload Photo"}</button>
+            <button class="d-btn ${st === "backup" ? "active-backup" : ""}" data-st="backup" data-day="${d}" type="button">&#9729; Backup</button>
+            <button class="d-btn ${st === "captured" ? "active-captured" : ""}" data-st="captured" data-day="${d}" type="button">&#10003; Done</button>
           </div>
         </article>`;
       }).join("");
 
-      list.querySelectorAll("[data-day]").forEach((btn) => {
+      list.querySelectorAll("[data-upload]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const day = Number(btn.getAttribute("data-day"));
-          const st = btn.getAttribute("data-st");
-          statuses[day] = st;
-          saveStatuses();
+          pendingUploadDay = Number(btn.getAttribute("data-upload"));
+          document.getElementById("photoInput").value = "";
+          document.getElementById("photoInput").click();
+        });
+      });
+
+      list.querySelectorAll("[data-st]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const d = Number(btn.getAttribute("data-day"));
+          const target = btn.getAttribute("data-st");
+          dayStatuses[d] = dayStatuses[d] === target ? "pending" : target;
+          localStorage.setItem(LS_STATUS, JSON.stringify(dayStatuses));
           renderProgress();
-          renderList();
+          renderDayList();
+          renderPosterCanvas();
         });
       });
     }
 
-    // Generate RFC 5545 .ics calendar file in UTC (accurately converted from IST +05:30)
-    function toICSUTC(isoStr) {
-      const d = new Date(isoStr);
-      const y = d.getUTCFullYear();
-      const mo = String(d.getUTCMonth() + 1).padStart(2, "0");
-      const da = String(d.getUTCDate()).padStart(2, "0");
-      const h = String(d.getUTCHours()).padStart(2, "0");
-      const mi = String(d.getUTCMinutes()).padStart(2, "0");
-      const s = String(d.getUTCSeconds()).padStart(2, "0");
-      return `${y}${mo}${da}T${h}${mi}${s}Z`;
+    // Auto-crop, crush near-black sky to pure #000000, apply smooth circular feathered mask
+    function processUploadedMoon(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const SZ = 360;
+            const srcSide = Math.min(img.width, img.height);
+            const sx = (img.width - srcSide) / 2;
+            const sy = (img.height - srcSide) / 2;
+
+            // Detect bright moon bbox inside centered square
+            const scan = document.createElement("canvas");
+            const sc = 160;
+            scan.width = sc; scan.height = sc;
+            const sctx = scan.getContext("2d");
+            sctx.drawImage(img, sx, sy, srcSide, srcSide, 0, 0, sc, sc);
+            const sdata = sctx.getImageData(0, 0, sc, sc).data;
+            let minX = sc, maxX = 0, minY = sc, maxY = 0, found = 0;
+            for (let y = 0; y < sc; y++) {
+              for (let x = 0; x < sc; x++) {
+                const idx = (y * sc + x) * 4;
+                const lum = 0.299 * sdata[idx] + 0.587 * sdata[idx + 1] + 0.114 * sdata[idx + 2];
+                if (lum > 42) {
+                  if (x < minX) minX = x;
+                  if (x > maxX) maxX = x;
+                  if (y < minY) minY = y;
+                  if (y > maxY) maxY = y;
+                  found++;
+                }
+              }
+            }
+
+            let cropX = sx, cropY = sy, cropSide = srcSide;
+            if (found > 20 && maxX > minX && maxY > minY) {
+              const cx = ((minX + maxX) / 2 / sc) * srcSide + sx;
+              const cy = ((minY + maxY) / 2 / sc) * srcSide + sy;
+              const diam = (Math.max(maxX - minX, maxY - minY) / sc) * srcSide;
+              cropSide = Math.min(Math.min(img.width, img.height), diam * 1.38);
+              cropX = Math.max(0, Math.min(img.width - cropSide, cx - cropSide / 2));
+              cropY = Math.max(0, Math.min(img.height - cropSide, cy - cropSide / 2));
+            }
+
+            const out = document.createElement("canvas");
+            out.width = SZ; out.height = SZ;
+            const ctx = out.getContext("2d");
+            ctx.fillStyle = "#000000";
+            ctx.fillRect(0, 0, SZ, SZ);
+            ctx.drawImage(img, cropX, cropY, cropSide, cropSide, 0, 0, SZ, SZ);
+
+            // Crush near-black noise to pure #000000 + subtle contrast + radial feather
+            const id = ctx.getImageData(0, 0, SZ, SZ);
+            const d = id.data;
+            const half = SZ / 2;
+            const innerR = SZ * 0.40;
+            const outerR = SZ * 0.49;
+            for (let y = 0; y < SZ; y++) {
+              for (let x = 0; x < SZ; x++) {
+                const i = (y * SZ + x) * 4;
+                const dist = Math.hypot(x - half, y - half);
+                let alpha = 1;
+                if (dist >= outerR) alpha = 0;
+                else if (dist > innerR) {
+                  const t = (dist - innerR) / (outerR - innerR);
+                  alpha = Math.cos(t * Math.PI * 0.5) ** 2;
+                }
+                for (let c = 0; c < 3; c++) {
+                  const v = d[i + c];
+                  const crushed = v <= 16 ? 0 : Math.min(255, ((v - 16) / 230) * 255);
+                  d[i + c] = Math.round(crushed * alpha);
+                }
+                d[i + 3] = 255;
+              }
+            }
+            ctx.putImageData(id, 0, 0);
+            resolve(out.toDataURL("image/jpeg", 0.92));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
     }
 
-    function escapeICS(str) {
-      return str.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
-    }
+    document.getElementById("photoInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file || !pendingUploadDay) return;
+      const day = pendingUploadDay;
+      pendingUploadDay = null;
+      showToast(`Processing Day ${String(day).padStart(2, "0")} photo…`);
+      try {
+        const dataUrl = await processUploadedMoon(file);
+        photoCache[day] = dataUrl;
+        dayStatuses[day] = "captured";
+        localStorage.setItem(LS_STATUS, JSON.stringify(dayStatuses));
+        await dbPutPhoto(day, dataUrl);
+        renderProgress();
+        renderDayList();
+        renderPosterCanvas();
+        showToast(`Saved Day ${String(day).padStart(2, "0")} offline with #000000 mask!`);
+      } catch {
+        showToast("Could not process image. Try another photo.");
+      }
+    });
 
-    function downloadICS() {
-      const stamp = toICSUTC(new Date().toISOString());
-      const lines = [
-        "BEGIN:VCALENDAR",
-        "VERSION:2.0",
-        "PRODID:-//Lunar Shoot Companion//29-Day Calendar IST//EN",
-        "CALSCALE:GREGORIAN",
-        "METHOD:PUBLISH",
-        "X-WR-CALNAME:29-Day Lunar Shoot (IST)"
-      ];
+    /* =====================================================================
+       8. Live 29-Day Timeless Poster Studio (5x6 Grid, No Dates/Years)
+       ===================================================================== */
+    async function renderPosterCanvas() {
+      const canvas = document.getElementById("posterCanvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width, H = canvas.height;
 
-      for (const it of SCHEDULE) {
-        const padDay = String(it.day).padStart(2, "0");
-        const desc = [
-          `Day ${padDay}/29 — ${it.phase} (${it.litText})`,
-          `Direction: ${it.dir}`,
-          `Window: ${it.windowText} IST`,
-          `Camera: ${it.iso} | ${it.shutter} | ${it.timer}`,
-          `Prep: Clean Lens, Lock Focus & Drop Exposure, 3s Timer + Tripod, Optical Zoom Only`,
-          `Notes: ${it.note}`
-        ].join("\n");
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, W, H);
 
-        lines.push(
-          "BEGIN:VEVENT",
-          `UID:lunar-day-${padDay}-2027@lunar-shoot-companion`,
-          `DTSTAMP:${stamp}`,
-          `DTSTART:${toICSUTC(it.startISO)}`,
-          `DTEND:${toICSUTC(it.endISO)}`,
-          `SUMMARY:${escapeICS(`Moon Day ${padDay}: ${it.phase} (${it.litText})`)}`,
-          `LOCATION:${escapeICS(it.dir)}`,
-          `DESCRIPTION:${escapeICS(desc)}`,
-          "BEGIN:VALARM",
-          "TRIGGER:-PT15M",
-          "ACTION:DISPLAY",
-          `DESCRIPTION:${escapeICS(`Moon shoot in 15 min — Day ${padDay} (${it.phase}), look ${it.dir}!`)}`,
-          "END:VALARM",
-          "END:VEVENT"
-        );
+      // Header — strictly timeless (no dates or years)
+      ctx.strokeStyle = "#8C7530";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(W / 2 - 52, 66);
+      ctx.lineTo(W / 2 + 52, 66);
+      ctx.stroke();
+
+      ctx.fillStyle = "#F5F3EC";
+      ctx.font = "700 62px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("ONE LUNAR CYCLE", W / 2, 138);
+
+      ctx.fillStyle = "#D4AF37";
+      ctx.font = "500 28px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+      ctx.fillText("29 Days of the Moon", W / 2, 184);
+
+      ctx.strokeStyle = "#1E2129";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(96, 224);
+      ctx.lineTo(W - 96, 224);
+      ctx.stroke();
+
+      // 5 rows x 6 cols grid
+      const cols = 6, cellW = 268, cellH = 320;
+      const startX = (W - cols * cellW) / 2;
+      const startY = 268;
+      const mSz = 178;
+
+      for (let d = 1; d <= 29; d++) {
+        const idx = d - 1;
+        const r = Math.floor(idx / cols);
+        const c = idx % cols;
+        const x0 = startX + c * cellW;
+        const y0 = startY + r * cellH;
+        const cx = x0 + cellW / 2;
+        const st = getStatus(d);
+        const isBak = st === "backup";
+
+        // Subtle card outline
+        ctx.strokeStyle = isBak ? "#4A3E1D" : "#1C2029";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(x0 + 10, y0 + 10, cellW - 20, cellH - 20, 14);
+        ctx.stroke();
+
+        // Moon photo or subtle placeholder ring
+        if (photoCache[d]) {
+          await new Promise((res) => {
+            const im = new Image();
+            im.onload = () => {
+              ctx.drawImage(im, cx - mSz / 2, y0 + 28, mSz, mSz);
+              res();
+            };
+            im.onerror = res;
+            im.src = photoCache[d];
+          });
+        } else {
+          ctx.save();
+          ctx.setLineDash([5, 6]);
+          ctx.strokeStyle = "#2A2F3A";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(cx, y0 + 28 + mSz / 2, mSz * 0.42, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        const label = `DAY ${String(d).padStart(2, "0")}${isBak ? " *" : ""}`;
+        ctx.fillStyle = "#D4AF37";
+        ctx.font = "700 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        ctx.fillText(label, cx, y0 + 236);
+
+        ctx.fillStyle = "#F5F3EC";
+        ctx.font = "500 17px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        ctx.fillText(phaseForDayNum(d), cx, y0 + 264);
+
+        ctx.fillStyle = "#8E95A5";
+        ctx.font = "400 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        ctx.fillText(`${illumForDayNum(d)}% lit`, cx, y0 + 288);
       }
 
-      lines.push("END:VCALENDAR");
-      const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
+      // Legend in slot 30
+      const lx = startX + 5 * cellW + cellW / 2;
+      const ly = startY + 4 * cellH;
+      ctx.strokeStyle = "#8C7530";
+      ctx.beginPath();
+      ctx.moveTo(lx - 32, ly + 132);
+      ctx.lineTo(lx + 32, ly + 132);
+      ctx.stroke();
+      ctx.fillStyle = "#D4AF37";
+      ctx.font = "600 18px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+      ctx.fillText("* Backup Slot", lx, ly + 168);
+      ctx.fillStyle = "#8E95A5";
+      ctx.font = "400 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+      ctx.fillText("Cloudy-day fill", lx, ly + 196);
+    }
+
+    document.getElementById("downloadPosterBtn").addEventListener("click", async () => {
+      await renderPosterCanvas();
+      const canvas = document.getElementById("posterCanvas");
       const a = document.createElement("a");
-      a.href = url;
-      a.download = "Lunar_Shoot_2027_IST.ics";
+      a.href = canvas.toDataURL("image/png");
+      a.download = "One_Lunar_Cycle_29_Days.png";
       document.body.appendChild(a);
       a.click();
       a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast("Downloaded Lunar_Shoot_2027_IST.ics (29 alerts, 15m advance)");
+      showToast("Downloaded One_Lunar_Cycle_29_Days.png");
+    });
+
+    document.getElementById("redrawPosterBtn").addEventListener("click", () => {
+      renderPosterCanvas();
+      showToast("Poster preview refreshed");
+    });
+
+    /* =====================================================================
+       9. Location, GPS, Clock, Tabs, Reset, Service Worker
+       ===================================================================== */
+    function updateLocUI() {
+      document.getElementById("locName").textContent = locationData.name;
+      const latS = `${Math.abs(locationData.lat).toFixed(2)}°${locationData.lat >= 0 ? "N" : "S"}`;
+      const lonS = `${Math.abs(locationData.lon).toFixed(2)}°${locationData.lon >= 0 ? "E" : "W"}`;
+      document.getElementById("locCoords").textContent = `${latS}, ${lonS}`;
     }
 
-    // Notifications
-    function updateNotifBtn() {
-      const btn = document.getElementById("notifEnableBtn");
-      if (!("Notification" in window)) {
-        btn.textContent = "Alerts Unsupported";
-        btn.disabled = true;
+    function refreshGPS(silent = false) {
+      if (!navigator.geolocation) {
+        if (!silent) showToast("Geolocation unavailable — using saved location.");
         return;
       }
-      if (Notification.permission === "granted") {
-        btn.innerHTML = "&#10003; Alerts Enabled";
-      } else if (Notification.permission === "denied") {
-        btn.textContent = "Alerts Blocked";
-      } else {
-        btn.innerHTML = "&#128276; Enable Alerts";
-      }
+      if (!silent) showToast("Detecting GPS coordinates…");
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          locationData = {
+            name: "Live GPS",
+            lat: Number(pos.coords.latitude.toFixed(4)),
+            lon: Number(pos.coords.longitude.toFixed(4))
+          };
+          localStorage.setItem(LS_LOC, JSON.stringify(locationData));
+          updateLocUI();
+          renderHero();
+          fetchCloudForecast();
+          if (!silent) showToast("Updated to live GPS location!");
+        },
+        () => {
+          if (!silent) showToast("GPS denied — using Kunnattunad, Kerala fallback.");
+        },
+        { enableHighAccuracy: false, timeout: 8000 }
+      );
     }
 
-    function enableNotifications() {
-      if (!("Notification" in window)) {
-        showToast("Browser notifications are not supported here. Use .ics export!");
+    document.getElementById("gpsBtn").addEventListener("click", () => refreshGPS(false));
+
+    // Manual Location Modal
+    const modal = document.getElementById("locModal");
+    document.getElementById("locBtn").addEventListener("click", () => {
+      document.getElementById("inName").value = locationData.name;
+      document.getElementById("inLat").value = locationData.lat;
+      document.getElementById("inLon").value = locationData.lon;
+      modal.classList.add("open");
+    });
+    document.getElementById("locCancelBtn").addEventListener("click", () => modal.classList.remove("open"));
+    document.getElementById("locSaveBtn").addEventListener("click", () => {
+      const lat = parseFloat(document.getElementById("inLat").value);
+      const lon = parseFloat(document.getElementById("inLon").value);
+      if (isNaN(lat) || isNaN(lon)) {
+        showToast("Enter valid latitude and longitude.");
         return;
       }
-      Notification.requestPermission().then((perm) => {
-        updateNotifBtn();
-        if (perm === "granted") {
-          showToast("Browser alerts enabled!");
-        } else {
-          showToast("Permission not granted — use .ics reminders for guaranteed phone alerts.");
-        }
+      locationData = {
+        name: document.getElementById("inName").value.trim() || "Custom Location",
+        lat, lon
+      };
+      localStorage.setItem(LS_LOC, JSON.stringify(locationData));
+      modal.classList.remove("open");
+      updateLocUI();
+      renderHero();
+      fetchCloudForecast();
+      showToast("Location saved!");
+    });
+
+    // View tabs
+    document.querySelectorAll(".view-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const target = tab.getAttribute("data-tab");
+        document.querySelectorAll(".view-tab").forEach((t) => t.classList.toggle("active", t === tab));
+        document.getElementById("panelToday").classList.toggle("active", target === "today");
+        document.getElementById("panelPoster").classList.toggle("active", target === "poster");
+        if (target === "poster") renderPosterCanvas();
       });
-    }
+    });
 
-    function sendTestNotification() {
-      const { item } = getActiveShoot(Date.now());
-      const padDay = String(item.day).padStart(2, "0");
-      if (!("Notification" in window)) {
-        showToast("Notifications unsupported in this browser — use .ics export.");
-        return;
-      }
-      if (Notification.permission !== "granted") {
-        enableNotifications();
-        return;
-      }
-      new Notification(`Moon Shoot Alert — Day ${padDay}`, {
-        body: `${item.phase} (${item.litText}) • Look ${item.dir} at ${item.windowText.split("–")[0].trim()} IST`,
-        icon: "./icon.svg"
-      });
-      showToast("Test notification sent!");
-    }
-
-    // Wire events
-    document.getElementById("icsBtn").addEventListener("click", downloadICS);
-    document.getElementById("notifEnableBtn").addEventListener("click", enableNotifications);
-    document.getElementById("notifTestBtn").addEventListener("click", sendTestNotification);
-
+    // Filters
     document.getElementById("filters").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-filter]");
       if (!btn) return;
       activeFilter = btn.getAttribute("data-filter");
       document.querySelectorAll(".filter-btn").forEach((b) => b.classList.toggle("active", b === btn));
-      renderList();
+      renderDayList();
     });
 
-    document.getElementById("resetBtn").addEventListener("click", () => {
-      if (confirm("Reset all 29-day statuses and camera prep toggles?")) {
-        statuses = {};
-        prepState = {};
-        saveStatuses();
-        savePrep();
-        renderPrep();
-        renderProgress();
-        renderList();
-        showToast("Progress reset.");
-      }
+    // Reset
+    document.getElementById("resetBtn").addEventListener("click", async () => {
+      if (!confirm("Reset all 29-day statuses, camera prep toggles, and stored photos?")) return;
+      dayStatuses = {};
+      prepState = {};
+      photoCache = {};
+      localStorage.removeItem(LS_STATUS);
+      localStorage.removeItem(LS_PREP);
+      await dbClearPhotos();
+      renderPrep();
+      renderProgress();
+      renderDayList();
+      renderPosterCanvas();
+      showToast("All progress and offline photos cleared.");
     });
 
-    // Install prompt (Android/Chrome PWA)
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      document.getElementById("installBtn").style.display = "inline-flex";
-    });
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("clockTime").textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }).toUpperCase();
+      document.getElementById("clockDate").textContent = now.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
+    }
 
-    document.getElementById("installBtn").addEventListener("click", async () => {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-      document.getElementById("installBtn").style.display = "none";
-    });
-
-    // Register Service Worker for offline mode
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
 
-    // Init
-    renderPrep();
-    renderHero();
-    renderProgress();
-    renderList();
-    updateNotifBtn();
-    updateClockAndCountdown();
-    setInterval(updateClockAndCountdown, 1000);
-    setInterval(() => {
+    // Boot
+    (async () => {
+      updateLocUI();
+      updateClock();
+      photoCache = await dbLoadAllPhotos();
+      renderPrep();
       renderHero();
-    }, 60000);
+      renderProgress();
+      renderDayList();
+      fetchCloudForecast();
+      setInterval(updateClock, 1000);
+      setInterval(renderHero, 60000);
+      // Silent GPS check on open
+      refreshGPS(true);
+    })();
   </script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 {
-  "name": "Lunar Shoot Companion",
-  "short_name": "Lunar Shoot",
-  "description": "Offline 29-Day Lunar Calendar Photo Project companion (Jan 8 – Feb 6, 2027, IST)",
+  "name": "Lunar Studio — Live Moon Tracker",
+  "short_name": "Lunar Studio",
+  "description": "Offline Live Moon Tracker, Sky Forecast & 29-Day Lunar Calendar Studio",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#000000",
