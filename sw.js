@@ -1,4 +1,4 @@
-const CACHE_NAME = "lunar-shoot-v3";
+const CACHE_NAME = "lunar-shoot-v4";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
@@ -20,7 +20,6 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   const url = new URL(req.url);
 
-  // Never cache live weather API responses
   if (url.hostname.includes("open-meteo.com")) {
     event.respondWith(fetch(req));
     return;

@@ -1,7 +1,7 @@
 {
-  "name": "Lunar Studio — Live Moon Tracker",
+  "name": "Lunar Studio — Live Moon Companion",
   "short_name": "Lunar Studio",
-  "description": "Offline Live Moon Tracker, Sky Forecast & 29-Day Lunar Calendar Studio",
+  "description": "Zero-storage offline Live Moon Tracker, Sky Arc, Compass & 29-Day Astrophotography Planner",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#000000",
