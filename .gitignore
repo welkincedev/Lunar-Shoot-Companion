@@ -1,0 +1,25 @@
+# OS clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Dependencies / build artifacts
+node_modules/
+.vercel/
+
+# Local moon photo folders & raw images
+Single_Month_Shoot/
+Ordered_Lunar_Cycle/
+Lunar_Calendar_29_Days/
+Instagram_Export/
+Instagram_Calendar/
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.heic
+
+# Logs & temp files
+*.log
+.env
+.env.*
